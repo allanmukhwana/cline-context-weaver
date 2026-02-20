@@ -12,11 +12,7 @@
     "Other",
     "Education"
   ],
-  "activationEvents": [
-    "onCommand:contextWeaver.scanAndTour",
-    "onCommand:contextWeaver.openTour",
-    "onCommand:contextWeaver.exportContext"
-  ],
+  "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
