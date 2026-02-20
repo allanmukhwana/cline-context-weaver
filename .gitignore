@@ -1,0 +1,5 @@
+out/
+node_modules/
+.context-weaver/
+*.vsix
+.vscode-test/

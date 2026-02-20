@@ -1,0 +1,60 @@
+# Context Weaver — Cline Custom Instructions
+
+## What This Project Does
+Context Weaver is a VS Code extension that automatically scans a repository to extract onboarding context — architecture, conventions, DB schema, environment variables, and gotchas — then produces an interactive, editor-native guided tour for new developers.
+
+## How Cline Should Use This
+
+### When a user opens a new repo, Cline should:
+1. Check if `.context-weaver/onboarding-context.json` exists in the workspace root.
+2. If it exists, load it and use it as grounding context for all answers about the repo.
+3. If it doesn't exist, suggest running `Context Weaver: Scan Repo & Generate Onboarding Tour` from the command palette.
+
+### When answering questions about the repo, Cline should:
+- Reference the `stack` array to know which languages, frameworks, and tools are in use.
+- Reference the `architecture` array to understand directory structure and entry points.
+- Reference the `conventions` array to follow the project's formatting, testing, git, and import conventions.
+- Reference the `dbSchema` array to understand the data model, ORM, and migration strategy.
+- Reference the `environment` array to know which env vars are required and which are secrets.
+- Reference the `gotchas` array to proactively warn about known pitfalls.
+
+### When generating code, Cline should:
+- Follow detected conventions (linter, formatter, naming patterns).
+- Use the correct import style (path aliases, barrel exports, etc.).
+- Reference the correct ORM/schema patterns when writing data layer code.
+- Never hardcode values that should come from environment variables.
+- Warn if a change might trigger a known gotcha.
+
+### Context File Locations
+- `.context-weaver/onboarding-context.json` — Full structured context (machine-readable)
+- `.context-weaver/guided-tour.json` — Interactive tour steps (machine-readable)
+- `.context-weaver/ONBOARDING.md` — Human-readable onboarding document
+- `.context-weaver/TOUR.md` — Human-readable guided tour
+
+## Project Architecture (This Extension)
+
+### Scanner Pipeline
+Each scanner implements the `Scanner<T>` interface and runs independently:
+- `ArchitectureScanner` → detects languages, frameworks, tools, and directory structure
+- `ConventionScanner` → detects linting, formatting, testing, git, and import conventions
+- `DbSchemaScanner` → detects Prisma, TypeORM, Sequelize, Mongoose, Drizzle, raw SQL migrations
+- `EnvScanner` → parses .env files, scans code for process.env/os.environ references
+- `GotchaScanner` → detects common pitfalls (multiple lockfiles, missing .dockerignore, deprecated deps, etc.)
+
+### Core Modules
+- `ContextAggregator` — orchestrates all scanners in parallel, merges into `OnboardingContext`
+- `TourGenerator` — transforms context into sequenced `GuidedTour` with sections
+- `MarkdownExporter` — exports context and tour as standalone Markdown documents
+- `TourWebviewProvider` — VS Code sidebar webview with interactive step-by-step navigation
+
+### Key Types (src/types.ts)
+- `OnboardingContext` — the master context object
+- `GuidedTour` / `TourStep` — the interactive tour model
+- `Scanner<T>` — interface all scanners implement
+
+## Development
+- TypeScript, compiled to `out/`
+- VS Code Extension API
+- Dependencies: `glob`, `ignore`
+- Run `npm install` then `npm run compile`
+- Test by pressing F5 in VS Code to launch Extension Development Host

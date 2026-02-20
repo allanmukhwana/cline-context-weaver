@@ -1,0 +1,73 @@
+{
+  "name": "cline-context-weaver",
+  "displayName": "Context Weaver — Repo Onboarding Tour",
+  "description": "Automatically scans a repo's architecture, conventions, DB schema, environment, and gotchas to produce an interactive editor-native guided onboarding tour.",
+  "version": "0.1.0",
+  "publisher": "dryven",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Education"
+  ],
+  "activationEvents": [
+    "onCommand:contextWeaver.scanAndTour",
+    "onCommand:contextWeaver.openTour",
+    "onCommand:contextWeaver.exportContext"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "contextWeaver.scanAndTour",
+        "title": "Context Weaver: Scan Repo & Generate Onboarding Tour"
+      },
+      {
+        "command": "contextWeaver.openTour",
+        "title": "Context Weaver: Open Onboarding Tour"
+      },
+      {
+        "command": "contextWeaver.exportContext",
+        "title": "Context Weaver: Export Onboarding Context as Markdown"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "contextWeaver",
+          "title": "Context Weaver",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "contextWeaver": [
+        {
+          "type": "webview",
+          "id": "contextWeaver.tourView",
+          "name": "Onboarding Tour"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0"
+  },
+  "dependencies": {
+    "glob": "^10.3.10",
+    "ignore": "^5.3.0"
+  }
+}
